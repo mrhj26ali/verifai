@@ -1,0 +1,52 @@
+﻿# Data: deny by default, allow provenance docs at any depth
+datasets/**
+!datasets/**/
+!datasets/**/README.md
+
+# Run artifacts
+outputs/
+multirun/
+runs/
+models/
+*.ckpt
+*.pt
+*.safetensors
+*.pkl
+*.joblib
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.hypothesis/
+
+# Notebooks & Hydra
+.ipynb_checkpoints/
+.hydra/
+
+# OS / editor
+.DS_Store
+._*
+.AppleDouble
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
