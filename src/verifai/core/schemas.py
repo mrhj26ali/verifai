@@ -39,27 +39,21 @@ class Label(str, Enum):
 
 
 class Evidence(BaseModel):
-    """A piece of evidence: sentences from a specific abstract.
-    
-    Used for both gold evidence (relevance_score=0.0) and retrieved evidence.
-    An empty sentence_indices tuple indicates abstract-level retrieval.
-    """
+    """A piece of evidence: sentences from a specific abstract."""
     model_config = ConfigDict(frozen=True, extra="forbid", str_strip_whitespace=True)
     
     doc_id: int = Field(ge=0, description="Abstract document ID")
-    sentence_indices: tuple[int, ...] = Field(
-        description="Sentence indices within the abstract (empty for abstract-level)"
-    )
-    relevance_score: float = Field(
-        default=0.0, description="Retrieval relevance score (unbounded)"
-    )
+    sentence_indices: tuple[int, ...] = Field(description="Sentence indices (empty for abstract-level)")
+    relevance_score: float = Field(default=0.0, description="Retrieval relevance score")
+    text: str = Field(default="", description="The actual text of the evidence sentences")
+    metadata: dict[str, float] = Field(default_factory=dict, description="Extra scores like sim1, sim2, gap, doc_sim")
 
     @field_validator("sentence_indices")
     @classmethod
     def validate_sentence_indices(cls, v: tuple[int, ...]) -> tuple[int, ...]:
         if any(idx < 0 for idx in v):
             raise ValueError("sentence_indices must be non-negative")
-        return tuple(sorted(set(v)))  # Remove duplicates and sort
+        return tuple(sorted(set(v)))
 
 
 class Claim(BaseModel):

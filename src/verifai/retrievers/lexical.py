@@ -81,51 +81,45 @@ class TfidfRetriever:
         )
     
     def retrieve(self, claim: Claim, top_k: int) -> list[Evidence]:
-        """Retrieve top-k abstracts ranked by TF-IDF cosine similarity.
-        
-        Args:
-            claim: The claim to retrieve evidence for
-            top_k: Maximum number of abstracts to return
-            
-        Returns:
-            List of Evidence objects ranked by relevance (descending).
-            Each Evidence has doc_id and relevance_score.
-            sentence_indices is empty (abstract-level retrieval).
-        """
         if not self._is_fitted:
             raise RuntimeError("Retriever must be fitted before retrieval")
-        
         if top_k <= 0:
             return []
         
-        # Preprocess claim
         claim_tokens = self.preprocessor.preprocess(claim.text)
-        
-        # Transform claim to TF-IDF vector
         claim_vector = self.vectorizer.transform([claim_tokens])
-        
-        # Compute cosine similarity with all abstracts
         similarities = cosine_similarity(claim_vector, self.corpus_matrix).flatten()
         
-        # Get top-k indices (descending order)
         top_indices = np.argsort(similarities)[::-1][:top_k]
-        
-        # Build Evidence objects
         results = []
-        for idx in top_indices:
+        
+        for rank, idx in enumerate(top_indices):
             abstract = self.corpus_docs[idx]
             score = float(similarities[idx])
-            
-            # Only include if there's some similarity
             if score > 0:
+                # Get the top sentence text for the verifier
+                if abstract.sentences:
+                    top_sent_idx = 0  # Simplification: retriever returns abstract, verifier uses first sentence or we pass abstract text
+                    # For Phase 1, we pass the first sentence as the "top evidence" text
+                    top_text = abstract.sentences[0]
+                else:
+                    top_text = abstract.title
+                
+                # Metadata for the rule-based verifier
+                meta = {"sim1": score}
+                if rank == 0 and len(similarities) > 1:
+                    meta["sim2"] = float(similarities[top_indices[1]])
+                    meta["gap"] = meta["sim1"] - meta["sim2"]
+                
                 results.append(
                     Evidence(
                         doc_id=abstract.doc_id,
-                        sentence_indices=(),  # Abstract-level retrieval
+                        sentence_indices=(),
                         relevance_score=score,
+                        text=top_text,
+                        metadata=meta,
                     )
                 )
-        
         return results
     
     def score_all(self, claims: Sequence[Claim]) -> np.ndarray:
