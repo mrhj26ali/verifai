@@ -42,18 +42,21 @@ class Evidence(BaseModel):
     """A piece of evidence: sentences from a specific abstract.
     
     Used for both gold evidence (relevance_score=0.0) and retrieved evidence.
+    An empty sentence_indices tuple indicates abstract-level retrieval.
     """
     model_config = ConfigDict(frozen=True, extra="forbid", str_strip_whitespace=True)
     
     doc_id: int = Field(ge=0, description="Abstract document ID")
-    sentence_indices: tuple[int, ...] = Field(description="Sentence indices within the abstract")
-    relevance_score: float = Field(default=0.0, description="Retrieval relevance score (unbounded)")
+    sentence_indices: tuple[int, ...] = Field(
+        description="Sentence indices within the abstract (empty for abstract-level)"
+    )
+    relevance_score: float = Field(
+        default=0.0, description="Retrieval relevance score (unbounded)"
+    )
 
     @field_validator("sentence_indices")
     @classmethod
     def validate_sentence_indices(cls, v: tuple[int, ...]) -> tuple[int, ...]:
-        if not v:
-            raise ValueError("sentence_indices cannot be empty")
         if any(idx < 0 for idx in v):
             raise ValueError("sentence_indices must be non-negative")
         return tuple(sorted(set(v)))  # Remove duplicates and sort
@@ -67,7 +70,9 @@ class Claim(BaseModel):
     text: str = Field(min_length=1, description="Claim text")
     cited_doc_ids: tuple[int, ...] = Field(description="IDs of cited abstracts")
     label: Label = Field(description="Ground truth verification label")
-    evidence: tuple[Evidence, ...] = Field(default_factory=tuple, description="Gold evidence")
+    evidence: tuple[Evidence, ...] = Field(
+        default_factory=tuple, description="Gold evidence"
+    )
 
     @field_validator("text")
     @classmethod
@@ -100,7 +105,9 @@ class Verdict(BaseModel):
     claim_id: int = Field(ge=0, description="ID of the verified claim")
     label: Label = Field(description="Predicted verification label")
     confidence: float = Field(ge=0.0, le=1.0, description="Prediction confidence (0-1)")
-    evidence: tuple[Evidence, ...] = Field(default_factory=tuple, description="Evidence used")
+    evidence: tuple[Evidence, ...] = Field(
+        default_factory=tuple, description="Evidence used"
+    )
 
 
 # Import at end to avoid circular imports
