@@ -59,10 +59,10 @@ class TestEvidence:
         evidence = Evidence(doc_id=1, sentence_indices=(0, 1, 1, 2))
         assert evidence.sentence_indices == (0, 1, 2)
     
-    def test_empty_sentence_indices_invalid(self) -> None:
-        """Test empty sentence indices raise error."""
-        with pytest.raises(ValidationError):
-            Evidence(doc_id=1, sentence_indices=())
+    def test_empty_sentence_indices_valid(self) -> None:
+        """Test empty sentence indices are valid (abstract-level retrieval)."""
+        evidence = Evidence(doc_id=1, sentence_indices=())
+        assert evidence.sentence_indices == ()
     
     def test_negative_sentence_indices_invalid(self) -> None:
         """Test negative sentence indices raise error."""
