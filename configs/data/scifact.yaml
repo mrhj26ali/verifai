@@ -1,0 +1,9 @@
+dataset_name: "scifact"
+version: "1.0"
+base_dir: "data/scifact"
+
+paths:
+  corpus: "raw/corpus.jsonl"
+  train: "raw/claims_train.jsonl"
+  dev: "raw/claims_dev.jsonl"
+  test: "raw/claims_test.jsonl"

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verifai"
+version = "0.1.0"
+description = "Scientific Claim Verification System"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "matplotlib>=3.7",
+    "scikit-learn>=1.3",
+    "scipy>=1.11",
+    "nltk>=3.8",
+    "pydantic>=2.0",
+    "pyyaml>=6.0",
+    "gensim>=4.0"
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

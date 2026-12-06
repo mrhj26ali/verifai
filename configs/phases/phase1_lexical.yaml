@@ -1,0 +1,49 @@
+# Phase 1: Lexical baseline (TF-IDF + BM25)
+# Final frozen configuration after grid search on train, evaluated once on dev
+
+phase: lexical
+description: "TF-IDF and BM25 retrieval with lexical features"
+
+# Preprocessing
+preprocessing:
+  abstract_recipe: "p1_stem"  # Porter stems, unigrams
+  sentence_recipe: "p1_planned"  # Porter stems + bigrams
+  title_included: true
+  sublinear_tf: true
+
+# Retrieval
+retrieval:
+  abstract_scorer: "tfidf"
+  sentence_scorer: "tfidf"
+  sent_target: "any"  # rank the best gold sentence
+  n_evidence: 2
+
+# Labeling
+labeling:
+  feature_groups: ["sim", "neg_lex", "dir_lex"]
+  classifier: "logistic_regression"
+  C: 1.0
+
+# Dev results (300 claims)
+dev_results:
+  abstract_retrieval:
+    top1: 0.644
+    top3: 0.835
+    top10: 0.931
+    mrr: 0.748
+  sentence_ranking:
+    top1: 0.498
+    top3: 0.804
+    mrr: 0.670
+  labeling:
+    accuracy: 0.553
+    macro_f1: 0.521
+  funnel:
+    claims_with_evidence: 188
+    abstract_ranked_first: 117
+    sentence_in_top3: 101
+    correct_label: 74
+  error_sources:
+    retrieval: 0.53
+    interpretation: 0.36
+    sentence: 0.11

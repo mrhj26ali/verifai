@@ -1,0 +1,59 @@
+# Phase 3: Semantic Retrieval (template — fill after running)
+# Pre-registered hypotheses:
+# H1: LSA or dense improves abstract MRR over frozen BM25 (0.807)
+# H2: Dense sentence vectors improve sentence MRR over 0.700
+# H3: Semantic features + NO INFO gate raise Macro-F1(B) over 0.520
+# H4: Subword/domain vectors beat GloVe on gene-heavy claims
+
+phase: semantic
+description: "LSA, static embeddings, and hybrid retrieval"
+
+# LSA configuration
+lsa:
+  max_k: 500
+  eval_k_values: [100, 200, 300, 500]
+  random_state: 42
+
+# Embeddings configuration
+embeddings:
+  model_name: "glove-wiki-gigaword-100"  # or "fasttext-wiki-news-subwords-300"
+  pooling: "mean"  # or "idf_weighted"
+  coverage_threshold: 0.80  # minimum vocab coverage
+
+# Hybrid retrieval
+hybrid:
+  method: "rrf"  # reciprocal rank fusion
+  k: 60
+
+# NO INFO calibration
+no_info_gate:
+  enabled: true
+  threshold: 0.3  # cosine similarity threshold
+  method: "calibrated"  # or "fixed"
+
+# Dev results (to be filled after running)
+dev_results:
+  abstract_retrieval:
+    top1: null
+    top3: null
+    top10: null
+    mrr: null
+  sentence_ranking:
+    top1: null
+    top3: null
+    mrr: null
+  labeling:
+    accuracy: null
+    macro_f1: null
+  funnel:
+    claims_with_evidence: null
+    abstract_ranked_first: null
+    sentence_in_top3: null
+    correct_label: null
+
+# Hypothesis tests (to be filled)
+hypotheses:
+  H1_dense_vs_bm25: null
+  H2_sentence_dense: null
+  H3_semantic_features: null
+  H4_coverage_audit: null
