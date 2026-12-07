@@ -1,11 +1,8 @@
-"""Lexical retrieval module: TF-IDF and BM25 over tokenized text."""
-from .preprocessor import Recipe, RECIPES, unit_terms, nltk_tokenize, porter
+"""Lexical layer: recipes, TF-IDF/BM25 index, lexical label features."""
 from .encoder import RetrievalIndex
-from .retriever import abstract_ranks, sentence_ranks, eval_abstracts, eval_sentences
+from .features import lexical_features
 from .index import LexicalIndex
+from .preprocessor import RECIPES, Recipe, nltk_tokenize, porter, unit_terms
 
-__all__ = [
-    "Recipe", "RECIPES", "unit_terms", "nltk_tokenize", "porter",
-    "RetrievalIndex", "abstract_ranks", "sentence_ranks",
-    "eval_abstracts", "eval_sentences", "LexicalIndex",
-]
+__all__ = ["RECIPES", "Recipe", "RetrievalIndex", "LexicalIndex", "lexical_features",
+           "nltk_tokenize", "porter", "unit_terms"]

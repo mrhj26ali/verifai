@@ -1,0 +1,8 @@
+{
+  "lsa_k": 500,
+  "pooling": {
+    "glove": "sif",
+    "scifact_w2v": "idf",
+    "scifact_ft": "idf"
+  }
+}

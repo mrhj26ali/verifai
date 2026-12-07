@@ -1,59 +1,84 @@
-# Phase 3: Semantic Retrieval (template — fill after running)
-# Pre-registered hypotheses:
-# H1: LSA or dense improves abstract MRR over frozen BM25 (0.807)
-# H2: Dense sentence vectors improve sentence MRR over 0.700
-# H3: Semantic features + NO INFO gate raise Macro-F1(B) over 0.520
-# H4: Subword/domain vectors beat GloVe on gene-heavy claims
-
+# Phase 3: semantic layer on top of the frozen lexical + syntactic foundation.
+# NOTE: models live UNDER embeddings (resources.py reads semantic.embeddings.models).
 phase: semantic
-description: "LSA, static embeddings, and hybrid retrieval"
+description: "LSA, WordNet/Lesk, static word vectors (pooling), hybrid fusion, NO INFO gate"
+data_config: configs/data/scifact.yaml
+seed: 42
+report_phase: phase3_semantic
 
-# LSA configuration
-lsa:
-  max_k: 500
-  eval_k_values: [100, 200, 300, 500]
-  random_state: 42
+syntactic:
+  cache_dir: data/scifact/stanza_cache    # Phase 2 Stanza cache (reused, not recomputed)
 
-# Embeddings configuration
-embeddings:
-  model_name: "glove-wiki-gigaword-100"  # or "fasttext-wiki-news-subwords-300"
-  pooling: "mean"  # or "idf_weighted"
-  coverage_threshold: 0.80  # minimum vocab coverage
+foundation:                               # frozen Phase 1-2 pipeline (S0)
+  abstract: {recipe: p1_stem, scorer: tfidf}
+  sentence: {recipe: p1_planned, scorer: tfidf}
+  n_evidence: 2
+  sent_target: any
+  feature_groups: [sim, neg_lex, dir_lex]
+  classifier: {C: 1.0, class_weight: null}
 
-# Hybrid retrieval
-hybrid:
-  method: "rrf"  # reciprocal rank fusion
-  k: 60
+baseline_reference:                       # BM25: reference row only, never a phase finding
+  abstract: {recipe: p1_stem, k1: 2.0, b: 0.4}
+  sentence: {recipe: p1_planned, k1: 0.9, b: 0.4}
 
-# NO INFO calibration
-no_info_gate:
-  enabled: true
-  threshold: 0.3  # cosine similarity threshold
-  method: "calibrated"  # or "fixed"
+phase2_reference_dev:                     # reproduction check of the foundation on dev
+  abstract: {top1: 0.633, mrr: 0.739}
+  sentence: {top1: 0.498, top3: 0.804, mrr: 0.670}
+  labeling: {accuracy: 0.587, macro_f1: 0.520}
 
-# Dev results (to be filled after running)
-dev_results:
-  abstract_retrieval:
-    top1: null
-    top3: null
-    top10: null
-    mrr: null
-  sentence_ranking:
-    top1: null
-    top3: null
-    mrr: null
-  labeling:
-    accuracy: null
-    macro_f1: null
-  funnel:
-    claims_with_evidence: null
-    abstract_ranked_first: null
-    sentence_in_top3: null
-    correct_label: null
+evaluation:
+  n_boot: 2000
+  n_boot_f1: 1000
+  cv_folds: 5
+  ks_abstract: [1, 3, 10]
+  ks_sentence: [1, 3]
 
-# Hypothesis tests (to be filled)
-hypotheses:
-  H1_dense_vs_bm25: null
-  H2_sentence_dense: null
-  H3_semantic_features: null
-  H4_coverage_audit: null
+semantic:
+  lsa:
+    recipe: p1_stem
+    max_k: 500
+    k_grid: [100, 200, 300, 500]
+    n_iter: 7
+  embeddings:
+    token_source: surface        # surface | lemma (lemma needs the Stanza cache)
+    drop_stopwords: false
+    cache_dir: artifacts/vectors
+    pooling: {scheme: idf, sif_a: 0.001, remove_pc: null}   # scheme re-selected per model on train
+    models:
+      glove:
+        {kind: gensim, model: glove-wiki-gigaword-100, enabled: true}
+      scifact_w2v:
+        {kind: train, algo: word2vec, dim: 100, window: 5, min_count: 2, negative: 5, epochs: 30, workers: 1, enabled: true}
+      scifact_ft:
+        {kind: train, algo: fasttext, dim: 100, window: 5, min_count: 2, negative: 5, epochs: 20,
+         min_n: 3, max_n: 6, bucket: 200000, workers: 1, enabled: true}
+      fasttext_news:
+        {kind: gensim, model: fasttext-wiki-news-subwords-300, enabled: false}
+      # biomedical vectors if you have them locally:
+      # biowordvec: {kind: file, path: resources/BioWordVec.bin, format: facebook, enabled: false}
+
+wordnet:
+  enabled: true                  # needs the Stanza cache (lemma + POS)
+  max_senses: 3
+  min_overlap: 1
+  max_synonyms: 3
+  expansion_weight: 0.3
+
+fusion:
+  methods: [zscore, rrf]
+  weight_step: 0.1
+  rrf_k: 60
+
+labeling:
+  C_grid: [0.01, 0.1, 1.0, 10.0]
+  class_weight_options: [null, balanced]
+  two_stage:
+    tau_grid: [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
+    gate_train: retrieved        # QMUL-SDS-style: gate learns from retrieved abstracts
+    polarity_train: gold
+
+hypotheses:                      # pre-registered (BM25 is a reference, not the baseline)
+  H1: "Lexical+semantic fusion improves abstract MRR over the frozen lexical retriever (BM25 reported as reference)."
+  H2: "Semantic fusion improves sentence MRR over the frozen lexical sentence ranker."
+  H3: "Semantic features and the NO INFO gate raise Macro-F1 (retrieved abstract) over the frozen pipeline."
+  H4: "Domain/subword vectors beat GloVe on gene-heavy claims."

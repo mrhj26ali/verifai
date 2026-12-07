@@ -1,0 +1,22 @@
+{
+  "abstract_retrieval": {
+    "top1": 0.6648936170212766,
+    "mrr": 0.7579538650036293
+  },
+  "sentence_ranking": {
+    "top1": 0.4688995215311005,
+    "top3": 0.8038277511961722,
+    "mrr": 0.6629806640208138
+  },
+  "labeling": {
+    "accuracy": 0.5466666666666666,
+    "macro_f1": 0.4913149201084524
+  },
+  "funnel": {
+    "claims with evidence": 188,
+    "abstract ranked first": 125,
+    "+ sentence in top-3": 104,
+    "+ correct label": 58
+  },
+  "final_system": "S4 + two-stage NO INFO gate"
+}

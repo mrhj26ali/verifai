@@ -1,36 +1,15 @@
-"""Syntactic module: Stanza-based features for claim verification.
+"""Syntactic layer (Phase 2): Stanza annotation cache + dependency-based feature groups.
 
-Phase 2 findings (frozen):
-- Syntactic retrieval recipes (syn_lemma*) did NOT improve over lexical baseline.
-- Syntactic labeling features (neg_dep, svo, ent, dir_dep) did NOT improve Macro-F1.
-- BM25 wins retrieval but loses end-to-end due to calibration.
-
-This module keeps the reusable parts:
-- Stanza cache loader (the cache exists at 100% coverage)
-- Syntactic feature extractors (for potential Phase 3 experiments)
-- Negation/direction helpers (useful for NO INFO calibration)
+Phase 2 outcome: syntactic recipes and features gave no significant gain, so they are NOT in the
+frozen pipeline. They stay available as optional feature groups, and the cached lemmas/POS tags
+feed the semantic layer (WordNet).
 """
 from .cache import load_annotation_cache, load_title_cache
 from .features import (
-    neg_dep_features,
-    svo_features,
-    ent_features,
-    dir_dep_features,
-    is_negation_word,
-    direction_of,
-    FEATURE_GROUPS,
-    SYNTACTIC_GROUPS,
+    FEATURE_GROUPS, SYNTACTIC_GROUPS, dir_dep_features, direction_of, ent_features,
+    is_negation_word, neg_dep_features, svo_features,
 )
 
-__all__ = [
-    "load_annotation_cache",
-    "load_title_cache",
-    "neg_dep_features",
-    "svo_features",
-    "ent_features",
-    "dir_dep_features",
-    "is_negation_word",
-    "direction_of",
-    "FEATURE_GROUPS",
-    "SYNTACTIC_GROUPS",
-]
+__all__ = ["load_annotation_cache", "load_title_cache", "neg_dep_features", "svo_features",
+           "ent_features", "dir_dep_features", "is_negation_word", "direction_of",
+           "FEATURE_GROUPS", "SYNTACTIC_GROUPS"]

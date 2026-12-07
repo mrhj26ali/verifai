@@ -1,0 +1,4 @@
+model,gene-heavy n,MRR gene-heavy,non-gene n,MRR other,dMRR vs glove (gene-heavy) [95% CI]
+dense_glove,45,0.17466277523041326,143,0.26102787733474736,
+dense_scifact_w2v,45,0.5623139521321887,143,0.5269128695290585,"+0.388 [+0.274, +0.501]"
+dense_scifact_ft,45,0.5690491407961515,143,0.5312786974333596,"+0.394 [+0.282, +0.511]"

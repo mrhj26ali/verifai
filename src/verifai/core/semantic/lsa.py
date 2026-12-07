@@ -1,57 +1,42 @@
-"""Latent Semantic Analysis (LSA) on frozen TF-IDF matrix.
+"""LSA: truncated SVD of the frozen TF-IDF matrix. Fit once at max_k; smaller k are column prefixes."""
+from __future__ import annotations
 
-Fits TruncatedSVD once at max_k, then evaluates smaller k values cheaply.
-"""
 import numpy as np
 from sklearn.decomposition import TruncatedSVD
 from sklearn.preprocessing import normalize
 
 
-class LSAIndex:
-    """LSA index over a TF-IDF matrix."""
-    
-    def __init__(self, tfidf_matrix, max_k=500, random_state=42):
-        """
-        Args:
-            tfidf_matrix: scipy sparse matrix (n_docs x n_terms)
-            max_k: maximum number of components to fit
-            random_state: for reproducibility
-        """
-        self.tfidf_matrix = tfidf_matrix
-        self.max_k = max_k
-        self.random_state = random_state
-        self._svd_cache = {}
-    
-    def _fit_svd(self, k):
-        """Fit SVD at k components (cached)."""
-        if k not in self._svd_cache:
-            svd = TruncatedSVD(n_components=k, random_state=self.random_state)
-            doc_vectors = svd.fit_transform(self.tfidf_matrix)
-            doc_vectors = normalize(doc_vectors)  # L2 normalize for cosine
-            self._svd_cache[k] = {
-                "svd": svd,
-                "doc_vectors": doc_vectors,
-            }
-        return self._svd_cache[k]
-    
-    def embed_query(self, query_tfidf, k):
-        """Embed a query vector into LSA space at k components."""
-        cache = self._fit_svd(k)
-        svd = cache["svd"]
-        q_vec = svd.transform(query_tfidf)
-        return normalize(q_vec)
-    
-    def score_abstracts(self, query_tfidf, k):
-        """Score all abstracts against a query at k components. Returns dense array."""
-        cache = self._fit_svd(k)
-        doc_vecs = cache["doc_vectors"]
-        q_vec = self.embed_query(query_tfidf, k)
-        return (q_vec @ doc_vecs.T).toarray().ravel() if hasattr(q_vec, "toarray") else q_vec @ doc_vecs.T
-    
-    def score_sentences(self, sent_tfidf, query_tfidf, k):
-        """Score sentences against a query at k components."""
-        cache = self._fit_svd(k)
-        svd = cache["svd"]
-        sent_vecs = normalize(svd.transform(sent_tfidf))
-        q_vec = self.embed_query(query_tfidf, k)
-        return (q_vec @ sent_vecs.T).toarray().ravel() if hasattr(q_vec, "toarray") else q_vec @ sent_vecs.T
+class LSASpace:
+    def __init__(self, index, max_k: int = 500, n_iter: int = 7, seed: int = 42):
+        """index: a lexical RetrievalIndex (TF-IDF matrix `Xt`, `vec`, `tfidf`, `sent_terms`)."""
+        self.index = index
+        self.max_k = int(min(max_k, min(index.Xt.shape) - 1))
+        self.svd = TruncatedSVD(n_components=self.max_k, n_iter=n_iter, random_state=seed)
+        self.Z = self.svd.fit_transform(index.Xt)             # documents x max_k  (U * Sigma)
+        self._abs, self._sent = {}, {}
+
+    def _k(self, k: int) -> int:
+        return int(min(k, self.max_k))
+
+    def abstract_matrix(self, k: int) -> np.ndarray:
+        k = self._k(k)
+        if k not in self._abs:
+            self._abs[k] = normalize(self.Z[:, :k])
+        return self._abs[k]
+
+    def _project(self, term_lists) -> np.ndarray:
+        X = self.index.tfidf.transform(self.index.vec.transform(term_lists).astype(np.float64))
+        return self.svd.transform(X)
+
+    def encode_terms(self, term_lists, k: int) -> np.ndarray:
+        return normalize(self._project(term_lists)[:, : self._k(k)])
+
+    def abstract_scores(self, term_lists, k: int) -> np.ndarray:
+        return self.encode_terms(term_lists, k) @ self.abstract_matrix(k).T
+
+    def sentence_scores(self, query_terms, doc_id, k: int) -> np.ndarray:
+        if doc_id not in self._sent:
+            sents = self.index.sent_terms[doc_id]
+            self._sent[doc_id] = self._project(sents) if sents else np.zeros((0, self.max_k))
+        S = normalize(self._sent[doc_id][:, : self._k(k)])
+        return S @ self.encode_terms([query_terms], k)[0]

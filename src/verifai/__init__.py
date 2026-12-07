@@ -1,6 +1,2 @@
-"""VerifAI core modules: lexical, syntactic, semantic retrieval and features."""
-from . import lexical
-from . import syntactic
-from . import semantic
-
-__all__ = ["lexical", "syntactic", "semantic"]
+"""VerifAI: scientific claim verification on SciFact (lexical -> syntactic -> semantic)."""
+__version__ = "0.3.0"

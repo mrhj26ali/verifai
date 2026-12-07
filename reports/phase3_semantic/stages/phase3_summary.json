@@ -1,0 +1,161 @@
+{
+  "frozen": {
+    "frozen_at": "2026-12-06 10:25:00",
+    "lsa_k": 500,
+    "pooling": {
+      "glove": "sif",
+      "scifact_w2v": "idf",
+      "scifact_ft": "idf"
+    },
+    "abstract_fusion": {
+      "components": {
+        "lexical": 0.7,
+        "lsa": 0.3
+      },
+      "method": "zscore",
+      "name": "lexical+lsa [zscore]"
+    },
+    "sentence_fusion": {
+      "components": {
+        "lexical": 0.3,
+        "dense_scifact_ft": 0.7
+      },
+      "method": "rrf",
+      "name": "lexical+dense_scifact_ft [rrf]"
+    },
+    "labeling": {
+      "groups": [
+        "sim",
+        "neg_lex",
+        "dir_lex"
+      ],
+      "C": 0.1,
+      "class_weight": "balanced",
+      "selected_labeler": "two-stage gate, class_weight=balanced",
+      "two_stage": {
+        "enabled": true,
+        "gate_groups": [
+          "sim",
+          "gate",
+          "sem_lsa",
+          "sem_dense_glove",
+          "sem_dense_scifact_w2v",
+          "sem_dense_scifact_ft"
+        ],
+        "polarity_groups": [
+          "neg_lex",
+          "dir_lex",
+          "wordnet"
+        ],
+        "gate_train": "retrieved",
+        "polarity_train": "gold",
+        "tau_grid": [
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8
+        ]
+      }
+    }
+  },
+  "dev": {
+    "S0 Phase 2 frozen (lexical)": {
+      "acc_B": 0.5866666666666667,
+      "macro_f1_B": 0.5199779122618865,
+      "contradict_f1_B": 0.3125,
+      "no_info_f1_B": 0.5683060109289617,
+      "abs_top1": 0.6329787234042553,
+      "abs_mrr": 0.7394492586866891,
+      "funnel": {
+        "claims with evidence": 188,
+        "abstract ranked first": 119,
+        "+ sentence in top-3": 99,
+        "+ correct label": 79
+      }
+    },
+    "S1 + semantic abstract retrieval": {
+      "acc_B": 0.59,
+      "macro_f1_B": 0.5197741957246041,
+      "contradict_f1_B": 0.3010752688172043,
+      "no_info_f1_B": 0.5792349726775956,
+      "abs_top1": 0.6648936170212766,
+      "abs_mrr": 0.7579538650036289,
+      "funnel": {
+        "claims with evidence": 188,
+        "abstract ranked first": 125,
+        "+ sentence in top-3": 104,
+        "+ correct label": 81
+      }
+    },
+    "S2 + semantic sentence ranking": {
+      "acc_B": 0.5366666666666666,
+      "macro_f1_B": 0.4544811775067615,
+      "contradict_f1_B": 0.21505376344086022,
+      "no_info_f1_B": 0.5057471264367817,
+      "abs_top1": 0.6648936170212766,
+      "abs_mrr": 0.7579538650036289,
+      "funnel": {
+        "claims with evidence": 188,
+        "abstract ranked first": 125,
+        "+ sentence in top-3": 104,
+        "+ correct label": 72
+      }
+    },
+    "S3 + semantic label features": {
+      "acc_B": 0.5366666666666666,
+      "macro_f1_B": 0.5058443481721596,
+      "contradict_f1_B": 0.4028776978417266,
+      "no_info_f1_B": 0.4823529411764706,
+      "abs_top1": 0.6648936170212766,
+      "abs_mrr": 0.7579538650036289,
+      "funnel": {
+        "claims with evidence": 188,
+        "abstract ranked first": 125,
+        "+ sentence in top-3": 104,
+        "+ correct label": 71
+      }
+    },
+    "S4 + two-stage NO INFO gate": {
+      "acc_B": 0.5466666666666666,
+      "macro_f1_B": 0.4913149201084524,
+      "contradict_f1_B": 0.25925925925925924,
+      "no_info_f1_B": 0.6343283582089553,
+      "abs_top1": 0.6648936170212766,
+      "abs_mrr": 0.7579538650036289,
+      "funnel": {
+        "claims with evidence": 188,
+        "abstract ranked first": 125,
+        "+ sentence in top-3": 104,
+        "+ correct label": 58
+      }
+    },
+    "R1 BM25 retrieval + frozen labeler (reference)": {
+      "acc_B": 0.5733333333333334,
+      "macro_f1_B": 0.5058295408810872,
+      "contradict_f1_B": 0.28865979381443296,
+      "no_info_f1_B": 0.5621621621621622,
+      "abs_top1": 0.7446808510638298,
+      "abs_mrr": 0.8072926509839663,
+      "funnel": {
+        "claims with evidence": 188,
+        "abstract ranked first": 140,
+        "+ sentence in top-3": 118,
+        "+ correct label": 86
+      }
+    }
+  },
+  "verdicts": {
+    "H1": "keep",
+    "H2": "no effect",
+    "H3": "no effect",
+    "H4_per_model": {
+      "dense_scifact_w2v": "keep",
+      "dense_scifact_ft": "keep"
+    }
+  },
+  "semantic_label_groups_kept": [],
+  "best_system_by_f1B": "S0 Phase 2 frozen (lexical)"
+}

@@ -15,50 +15,13 @@ from typing import List, Set, Tuple
 
 from nltk.stem import PorterStemmer
 
-_STEMMER = PorterStemmer()
+from verifai.core.lexical.lexicon import (  # shared lexicon: single source of truth
+    DIR_LEX, DIR_STEM, GENERIC, IMPLICIT_NEG, IMPLICIT_STEMS, NEG_WORDS, porter,
+)
 
-
-@lru_cache(maxsize=None)
-def porter(word: str) -> str:
-    return _STEMMER.stem(word)
-
-
-# --------------------------------------------------------------------------- constants
 # Word indices in a stored word: [text, lemma, upos, xpos, head, deprel, feats]
 _T, _LM, _U, _X, _H, _D, _F = range(7)
-
 CONTENT_UPOS = {"NOUN", "PROPN", "VERB", "ADJ"}
-
-NEG_WORDS = frozenset({
-    "no", "not", "nor", "n't", "never", "neither", "none", "cannot",
-    "without", "nothing", "nobody",
-})
-
-IMPLICIT_NEG = frozenset({"fail", "lack", "absent", "absence", "unable", "insufficient"})
-IMPLICIT_STEMS = frozenset(porter(w) for w in IMPLICIT_NEG)
-
-_UP = ("increase increased increases increasing rise rises rose risen rising elevate elevated "
-       "elevates enhance enhanced enhances raise raised raises high higher greater more promote "
-       "promotes promoted induce induces induced stimulate stimulates stimulated activate "
-       "activates activated upregulate upregulated upregulation improve improved improves boost "
-       "boosted expand expanded accelerate accelerated amplify amplified gain gains grow growth "
-       "overexpress overexpressed overexpression").split()
-_DOWN = ("decrease decreased decreases decreasing reduce reduced reduces reducing reduction lower "
-         "lowered lowers low decline declined declines impair impaired impairs block blocked blocks "
-         "diminish diminished less fewer few downregulate downregulated downregulation deplete "
-         "depleted depletion prevent prevents prevented attenuate attenuated abolish abolished loss "
-         "lost delay delayed slow slowed limit limited").split()
-
-DIR_LEX = {w: 1 for w in _UP}
-DIR_LEX.update({w: -1 for w in _DOWN})
-DIR_STEM = {}
-for _w, _d in DIR_LEX.items():
-    DIR_STEM.setdefault(porter(_w), _d)
-
-# words too generic to count as "the thing a direction cue is about"
-GENERIC = frozenset({"level", "rate", "effect", "risk", "amount", "number", "change", "patient",
-                     "study", "group", "use", "case", "increase", "decrease", "be", "have", "do"})
-
 FEATURE_GROUPS = {
     "neg_dep": ["nd_neg_claim", "nd_neg_ev", "nd_head_mismatch", "nd_head_shared", "nd_xor"],
     "svo": ["sv_verb_match", "sv_subj_match", "sv_obj_match", "sv_full_match",

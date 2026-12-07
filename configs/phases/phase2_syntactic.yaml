@@ -1,62 +1,23 @@
-# Phase 2: Syntactic Analysis + BM25
-# Final frozen configuration after train selection, evaluated once on dev
-
+# Phase 2: syntactic analysis (Stanza). Frozen after train selection, scored once on dev.
+# Outcome: syntax gave NO significant gain, so the frozen pipeline is the lexical TF-IDF one.
+# (BM25 was only an experiment; it lives in configs/baselines/bm25_reference.yaml.)
 phase: syntactic
-description: "Syntactic features and BM25 comparison"
 
-# Preprocessing (same as Phase 1 - syntax didn't help)
-preprocessing:
-  abstract_recipe: "p1_stem"
-  sentence_recipe: "p1_planned"
-  title_included: true
-  sublinear_tf: true
-
-# Retrieval (BM25 wins)
-retrieval:
-  abstract_scorer: "bm25"
-  abstract_k1: 2.0
-  abstract_b: 0.4
-  sentence_scorer: "bm25"
-  sentence_k1: 0.9
-  sentence_b: 0.4
-  sent_target: "any"
+frozen:
+  abstract: {recipe: p1_stem, scorer: tfidf}
+  sentence: {recipe: p1_planned, scorer: tfidf}
   n_evidence: 2
+  sent_target: any
+  feature_groups: [sim, neg_lex, dir_lex]
+  classifier: {C: 1.0, class_weight: null}
 
-# Labeling (same as Phase 1 - syntax didn't help)
-labeling:
-  feature_groups: ["sim", "neg_lex", "dir_lex"]
-  classifier: "logistic_regression"
-  C: 1.0
+dev_results:               # S3 of the Phase 2 ladder (== frozen pipeline)
+  abstract_retrieval: {top1: 0.633, top3: 0.830, top10: 0.926, mrr: 0.739}
+  sentence_ranking:   {top1: 0.498, top3: 0.804, mrr: 0.670}
+  labeling:           {accuracy: 0.587, macro_f1: 0.520}
+  funnel: {claims_with_evidence: 188, abstract_ranked_first: 119, sentence_in_top3: 99, correct_label: 79}
 
-# Dev results (300 claims)
-dev_results:
-  abstract_retrieval:
-    top1: 0.729
-    top3: 0.894
-    top10: 0.957
-    mrr: 0.807
-  sentence_ranking:
-    top1: 0.526
-    top3: 0.823
-    mrr: 0.700
-  labeling:
-    accuracy: 0.487
-    macro_f1: 0.447
-  funnel:
-    claims_with_evidence: 188
-    abstract_ranked_first: 119
-    sentence_in_top3: 99
-    correct_label: 79
-  error_sources:
-    retrieval: 0.52
-    interpretation: 0.31
-    sentence: 0.17
-
-# Hypothesis tests
 hypotheses:
-  H1_lemmas_pos: "no effect"
-  H2_chunks_entities: "no effect"
-  H3_dependency_features: "no effect"
-  H4_syntax_vs_retrieval: "no effect"
-  BM25_vs_TFIDF_retrieval: "keep (MRR +0.069)"
-  BM25_vs_TFIDF_end2end: "worse (Macro-F1 -0.073)"
+  H1_lemmas_pos: no effect
+  H2_chunks_entities: no effect
+  H3_dependency_features: no effect

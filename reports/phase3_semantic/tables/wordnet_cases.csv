@@ -1,0 +1,72 @@
+,claim,word,pos,decision,synset,definition
+0,0-dimensional biomaterials lack inductive properties.,dimensional,a,no_overlap,,
+1,0-dimensional biomaterials lack inductive properties.,biomaterial,n,unknown,,
+2,0-dimensional biomaterials lack inductive properties.,lack,v,monosemous,miss.v.06,be without
+3,0-dimensional biomaterials lack inductive properties.,inductive,a,no_overlap,,
+4,0-dimensional biomaterials lack inductive properties.,property,n,no_overlap,,
+5,1 in 5 million in UK have abnormal PrP positivity.,abnormal,a,no_overlap,,
+6,1 in 5 million in UK have abnormal PrP positivity.,prp,n,unknown,,
+7,1 in 5 million in UK have abnormal PrP positivity.,positivity,n,no_overlap,,
+8,1-1% of colorectal cancer patients are diagnosed with regional or distant metast,colorectal,a,monosemous,colorectal.a.01,relating to or affecting the colon and the rectum
+9,1-1% of colorectal cancer patients are diagnosed with regional or distant metast,cancer,n,no_overlap,,
+10,1-1% of colorectal cancer patients are diagnosed with regional or distant metast,patient,n,no_overlap,,
+11,1-1% of colorectal cancer patients are diagnosed with regional or distant metast,diagnose,v,no_overlap,,
+12,1-1% of colorectal cancer patients are diagnosed with regional or distant metast,regional,a,no_overlap,,
+13,1-1% of colorectal cancer patients are diagnosed with regional or distant metast,distant,a,no_overlap,,
+14,1-1% of colorectal cancer patients are diagnosed with regional or distant metast,metastasis,n,monosemous,metastasis.n.01,the spreading of a disease (especially cancer) to another part of the body
+15,10% of sudden infant death syndrome (SIDS) deaths happen in newborns aged less t,sudden,a,monosemous,sudden.a.01,happening without warning or in a short space of time
+16,10% of sudden infant death syndrome (SIDS) deaths happen in newborns aged less t,infant,n,monosemous,baby.n.01,a very young child (birth to 1 year) who has not yet begun to walk or talk
+17,10% of sudden infant death syndrome (SIDS) deaths happen in newborns aged less t,death,n,no_overlap,,
+18,10% of sudden infant death syndrome (SIDS) deaths happen in newborns aged less t,syndrome,n,no_overlap,,
+19,10% of sudden infant death syndrome (SIDS) deaths happen in newborns aged less t,sids,n,monosemous,sudden_infant_death_syndrome.n.01,sudden and unexpected death of an apparently healthy infant during sleep
+20,10% of sudden infant death syndrome (SIDS) deaths happen in newborns aged less t,happen,v,no_overlap,,
+21,10% of sudden infant death syndrome (SIDS) deaths happen in newborns aged less t,newborn,n,monosemous,neonate.n.01,a baby from birth to four weeks
+22,10% of sudden infant death syndrome (SIDS) deaths happen in newborns aged less t,aged,a,no_overlap,,
+23,10% of sudden infant death syndrome (SIDS) deaths happen in newborns aged less t,month,n,no_overlap,,
+24,32% of liver transplantation programs required patients to discontinue methadone,liver,n,no_overlap,,
+25,32% of liver transplantation programs required patients to discontinue methadone,transplantation,n,no_overlap,,
+26,32% of liver transplantation programs required patients to discontinue methadone,program,n,lesk,program.n.07,(computer science) a sequence of instructions that a computer can interpret and 
+27,32% of liver transplantation programs required patients to discontinue methadone,require,v,lesk,necessitate.v.01,"require as useful, just, or proper"
+28,32% of liver transplantation programs required patients to discontinue methadone,patient,n,lesk,patient.n.01,a person who requires medical care
+29,32% of liver transplantation programs required patients to discontinue methadone,discontinue,v,no_overlap,,
+30,32% of liver transplantation programs required patients to discontinue methadone,methadone,n,monosemous,methadone.n.01,synthetic narcotic drug similar to morphine but less habit-forming; used in narc
+31,32% of liver transplantation programs required patients to discontinue methadone,treatment,n,no_overlap,,
+32,4-PBA treatment decreases endoplasmic reticulum stress in response to general en,pba,n,unknown,,
+33,4-PBA treatment decreases endoplasmic reticulum stress in response to general en,treatment,n,no_overlap,,
+34,4-PBA treatment decreases endoplasmic reticulum stress in response to general en,decrease,v,no_overlap,,
+35,4-PBA treatment decreases endoplasmic reticulum stress in response to general en,endoplasmic,n,unknown,,
+36,4-PBA treatment decreases endoplasmic reticulum stress in response to general en,reticulum,n,no_overlap,,
+37,4-PBA treatment decreases endoplasmic reticulum stress in response to general en,stress,n,no_overlap,,
+38,4-PBA treatment decreases endoplasmic reticulum stress in response to general en,response,n,no_overlap,,
+39,4-PBA treatment decreases endoplasmic reticulum stress in response to general en,general,a,no_overlap,,
+40,4-PBA treatment decreases endoplasmic reticulum stress in response to general en,marker,n,no_overlap,,
+41,4-PBA treatment raises endoplasmic reticulum stress in response to general endop,pba,n,unknown,,
+42,4-PBA treatment raises endoplasmic reticulum stress in response to general endop,treatment,n,no_overlap,,
+43,4-PBA treatment raises endoplasmic reticulum stress in response to general endop,raise,v,lesk,arouse.v.01,"call forth (emotions, feelings, and responses)"
+44,4-PBA treatment raises endoplasmic reticulum stress in response to general endop,endoplasmic,n,unknown,,
+45,4-PBA treatment raises endoplasmic reticulum stress in response to general endop,reticulum,n,no_overlap,,
+46,4-PBA treatment raises endoplasmic reticulum stress in response to general endop,stress,n,no_overlap,,
+47,4-PBA treatment raises endoplasmic reticulum stress in response to general endop,response,n,no_overlap,,
+48,4-PBA treatment raises endoplasmic reticulum stress in response to general endop,general,a,no_overlap,,
+49,4-PBA treatment raises endoplasmic reticulum stress in response to general endop,marker,n,no_overlap,,
+50,40mg/day dosage of folic acid and 2mg/day dosage of vitamin B12 does not affect ,day,n,no_overlap,,
+51,40mg/day dosage of folic acid and 2mg/day dosage of vitamin B12 does not affect ,dosage,n,no_overlap,,
+52,40mg/day dosage of folic acid and 2mg/day dosage of vitamin B12 does not affect ,folic,n,unknown,,
+53,40mg/day dosage of folic acid and 2mg/day dosage of vitamin B12 does not affect ,acid,n,no_overlap,,
+54,40mg/day dosage of folic acid and 2mg/day dosage of vitamin B12 does not affect ,vitamin,n,monosemous,vitamin.n.01,any of a group of organic substances essential in small quantities to normal met
+55,40mg/day dosage of folic acid and 2mg/day dosage of vitamin B12 does not affect ,affect,v,no_overlap,,
+56,40mg/day dosage of folic acid and 2mg/day dosage of vitamin B12 does not affect ,chronic,a,no_overlap,,
+57,40mg/day dosage of folic acid and 2mg/day dosage of vitamin B12 does not affect ,kidney,n,monosemous,kidney.n.01,either of two bean-shaped excretory organs that filter wastes (especially urea) 
+58,40mg/day dosage of folic acid and 2mg/day dosage of vitamin B12 does not affect ,disease,n,monosemous,disease.n.01,an impairment of health or a condition of abnormal functioning
+59,40mg/day dosage of folic acid and 2mg/day dosage of vitamin B12 does not affect ,ckd,n,unknown,,
+60,40mg/day dosage of folic acid and 2mg/day dosage of vitamin B12 does not affect ,progression,n,no_overlap,,
+61,5'-nucleotidase metabolizes 6MP.,nucleotidase,n,unknown,,
+62,5'-nucleotidase metabolizes 6MP.,metabolize,v,monosemous,metabolize.v.01,produce by metabolism
+63,50% of patients exposed to radiation have activated markers of mesenchymal stem ,patient,n,no_overlap,,
+64,50% of patients exposed to radiation have activated markers of mesenchymal stem ,expose,v,no_overlap,,
+65,50% of patients exposed to radiation have activated markers of mesenchymal stem ,radiation,n,no_overlap,,
+66,50% of patients exposed to radiation have activated markers of mesenchymal stem ,activate,v,no_overlap,,
+67,50% of patients exposed to radiation have activated markers of mesenchymal stem ,marker,n,no_overlap,,
+68,50% of patients exposed to radiation have activated markers of mesenchymal stem ,mesenchymal,a,unknown,,
+69,50% of patients exposed to radiation have activated markers of mesenchymal stem ,stem,n,no_overlap,,
+70,50% of patients exposed to radiation have activated markers of mesenchymal stem ,cell,n,no_overlap,,

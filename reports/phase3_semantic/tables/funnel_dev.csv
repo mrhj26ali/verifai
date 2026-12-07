@@ -1,0 +1,5 @@
+,S0 Phase 2 frozen (lexical),S1 + semantic abstract retrieval,S2 + semantic sentence ranking,S3 + semantic label features,S4 + two-stage NO INFO gate,R1 BM25 retrieval + frozen labeler (reference)
+claims with evidence,188,188,188,188,188,188
+abstract ranked first,119,125,125,125,125,140
++ sentence in top-3,99,104,104,104,104,118
++ correct label,79,81,72,71,58,86

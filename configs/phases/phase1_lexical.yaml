@@ -1,8 +1,8 @@
-# Phase 1: Lexical baseline (TF-IDF + BM25)
+# Phase 1: Lexical baseline (TF-IDF)
 # Final frozen configuration after grid search on train, evaluated once on dev
 
 phase: lexical
-description: "TF-IDF and BM25 retrieval with lexical features"
+description: "TF-IDF retrieval with lexical features"
 
 # Preprocessing
 preprocessing:

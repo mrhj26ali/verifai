@@ -1,0 +1,5 @@
+# BM25 is an EXTERNAL REFERENCE baseline, not a finding of any phase.
+# k1/b were tuned on the train split during Phase 2 experimentation and are only used
+# to print a comparison row in Phase 3.
+abstract: {recipe: p1_stem, k1: 2.0, b: 0.4}
+sentence: {recipe: p1_planned, k1: 0.9, b: 0.4}

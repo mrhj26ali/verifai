@@ -1,0 +1,24 @@
+{
+  "lsa_k": 500,
+  "pooling": {
+    "glove": "sif",
+    "scifact_w2v": "idf",
+    "scifact_ft": "idf"
+  },
+  "abstract_fusion": {
+    "components": {
+      "lexical": 0.7,
+      "lsa": 0.3
+    },
+    "method": "zscore",
+    "name": "lexical+lsa [zscore]"
+  },
+  "sentence_fusion": {
+    "components": {
+      "lexical": 0.3,
+      "dense_scifact_ft": 0.7
+    },
+    "method": "rrf",
+    "name": "lexical+dense_scifact_ft [rrf]"
+  }
+}

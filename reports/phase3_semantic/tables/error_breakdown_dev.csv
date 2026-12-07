@@ -1,0 +1,6 @@
+category,S0 Phase 2 frozen (lexical),S1 + semantic abstract retrieval,S2 + semantic sentence ranking,S3 + semantic label features,S4 + two-stage NO INFO gate,R1 BM25 retrieval + frozen labeler (reference)
+Correct label,176,177,161,161,164,172
+Retrieval error,33,29,30,26,51,24
+Sentence error,11,12,9,9,12,12
+Interpretation error,20,23,32,33,46,32
+Verdict given on NO INFO,60,59,68,71,27,60

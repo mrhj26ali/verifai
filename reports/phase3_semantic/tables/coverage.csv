@@ -1,0 +1,13 @@
+model,tokens,scope,types,token_oov_rate,type_oov_rate,usable_token_rate,gene_types,gene_type_oov_rate,top_oov
+glove,1112286,abstracts,54030,0.05576533373610744,0.5074032944660374,0.9442346662638925,3854,0.8975090814737935,"ca2+, 2+, cd4+, klf2, nf-kappab, ifn-gamma, inflammasome, tregs, autophagic, bmal1"
+glove,13748,claims,3408,0.06968286296188536,0.18163145539906103,0.9303171370381146,209,0.7751196172248804,"pyridostatin, hnf4a, tissue-resident, i-carnitine, n-oxide, ly6c, ca2+, n-cadherin, mda5, rad3"
+glove,1152880,abstracts,36287,0.0390925334813684,0.4242290627497451,0.9609074665186316,3378,0.8883955002960332,"reprogramme, p<, millileter, elegan, randomise, overexpress, klf2, β-, kappab, cerevisia"
+glove,14270,claims,3019,0.05332866152768045,0.15833057303742962,0.9466713384723195,218,0.7614678899082569,"cerevisia, pyridostatin, hnf4a, reprogramme, -carnitine, mda5, rad3, ly49, anti-interleukin, klf4"
+scifact_w2v,1112286,abstracts,54030,0.022731563644602198,0.4679622431982232,0.9772684363553978,3854,0.4504411001556824,"diffusion-weighted, 22.9, 4.44, nonmyelinated, overproduce, ligand/receptor, itim, itam-bearing, dap12, s100a9/cd33"
+scifact_w2v,13748,claims,3408,0.047934244981088156,0.12940140845070422,0.9520657550189119,209,0.2679425837320574,"pyridostatin, i-carnitine, rad3, anti-interleukin-2, denv-1, shipments, g94p, florescent, mir7a, omnivores"
+scifact_w2v,1152880,abstracts,36287,0.027955207827354105,0.480364868961336,0.9720447921726459,3378,0.5156897572528123,"randomize, p<, millileter, circulate, accord, bcl, ca2, elegan, randomise, mitochondrion"
+scifact_w2v,14270,claims,3019,0.047091800981079186,0.13680026498840675,0.9529081990189208,218,0.3256880733944954,"cerevisia, pyridostatin, -carnitine, pylorus, ca2, rad3, ly49, anti-interleukin, tdp, deactivate"
+scifact_ft,1112286,abstracts,54030,0.022731563644602198,0.4679622431982232,1.0,3854,0.4504411001556824,"diffusion-weighted, 22.9, 4.44, nonmyelinated, overproduce, ligand/receptor, itim, itam-bearing, dap12, s100a9/cd33"
+scifact_ft,13748,claims,3408,0.047934244981088156,0.12940140845070422,1.0,209,0.2679425837320574,"pyridostatin, i-carnitine, rad3, anti-interleukin-2, denv-1, shipments, g94p, florescent, mir7a, omnivores"
+scifact_ft,1152880,abstracts,36287,0.027955207827354105,0.480364868961336,1.0,3378,0.5156897572528123,"randomize, p<, millileter, circulate, accord, bcl, ca2, elegan, randomise, mitochondrion"
+scifact_ft,14270,claims,3019,0.047091800981079186,0.13680026498840675,1.0,218,0.3256880733944954,"cerevisia, pyridostatin, -carnitine, pylorus, ca2, rad3, ly49, anti-interleukin, tdp, deactivate"

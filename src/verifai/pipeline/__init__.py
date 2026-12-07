@@ -1,5 +1,4 @@
-"""VerifAI unified verification pipeline."""
-from .verifier import SciFactVerifier, Prepared
-from .base import Retriever, FeatureExtractor, Classifier
+from .resources import Resources
+from .verifier import Prepared, SciFactVerifier
 
-__all__ = ["SciFactVerifier", "Prepared", "Retriever", "FeatureExtractor", "Classifier"]
+__all__ = ["Prepared", "Resources", "SciFactVerifier"]

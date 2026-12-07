@@ -1,0 +1,12 @@
+{
+  "verdicts": {
+    "H1": "keep",
+    "H2": "no effect",
+    "H3": "no effect",
+    "H4_per_model": {
+      "dense_scifact_w2v": "keep",
+      "dense_scifact_ft": "keep"
+    }
+  },
+  "h3_system": "S4 + two-stage NO INFO gate"
+}

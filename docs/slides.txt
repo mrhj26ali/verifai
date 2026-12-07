@@ -1,0 +1,604 @@
+﻿===== 1.md =====
+SLIDE 1 â€” VerifAI: Scientific Claim Verification on SciFact
+
+GOAL
+  Given a scientific claim and a corpus of 5,183 paper abstracts,
+  find the evidence and decide: SUPPORT / CONTRADICT / NO INFO.
+
+THREE STAGES, ONE PIPELINE
+  1. find the abstract   2. find the evidence sentence   3. decide the label
+
+DATA
+  5,183 abstracts | train 809 | dev 300 | test 300 (labels hidden)
+  dev: 188 claims with evidence (124 SUPPORT, 64 CONTRADICT) + 112 NO INFO
+
+METHOD
+  Build the pipeline in ascending linguistic layers, and measure each layer:
+  lexical (Phase 1) -> syntactic (Phase 2) -> semantic (Phase 3)
+
+SAY: "The project is not 'build a verifier'. It is 'find out which kind of
+language knowledge actually helps verification, and prove it with numbers'."
+
+===== 2.md =====
+SLIDE 2 â€” What Phases 1 and 2 established
+
+PHASE 1 (lexical, TF-IDF + interpretable clues)  dev results
+  abstract retrieval   Top-1 64.4%   MRR 0.748
+  sentence ranking     Top-1 49.8%   Top-3 80.4%   MRR 0.670
+  label, gold abstract given      accuracy 0.613   Macro-F1 0.575
+  label, full pipeline            accuracy 0.553   Macro-F1 0.521
+  evidence funnel   188 -> 117 -> 101 -> 74
+  where evidence claims fail: retrieval 53%, interpretation 36%, sentence 11%
+  60 of the 112 NO INFO claims wrongly received a verdict
+
+PHASE 2 (syntax: Stanza lemmas, POS, dependencies, entities)
+  on train: every syntactic retrieval recipe -> no significant change
+            best +0.011 MRR [-0.007, +0.028]
+  on train: every syntactic label feature group -> no significant change
+            best +0.016 F1 [-0.008, +0.041]
+  the frozen pipeline therefore STAYED LEXICAL
+  on dev: 0.503 -> 0.520 Macro-F1, +0.017 [-0.020, +0.054] -> no effect
+
+WHY SYNTAX STRUGGLED (our parse audit)
+  gene-like tokens tagged inconsistently: 233 PROPN, 73 NOUN, 3 INTJ, 2 ADJ
+  the NER model labels genes as ORGANISATIONS (TNFAIP3[ORG], RhoA[ORG])
+  a hand-built grammar: 98/200 claims got no parse; 84% of the rest were ambiguous
+
+SAY: "Phase 2 is a clean negative result, and the audit explains it: general-purpose
+syntactic tools mis-handle scientific text. So the next question is meaning, not structure."
+
+===== 3.md =====
+SLIDE 3 â€” The question Phase 3 asks
+
+Syntax gave us structure but no gain. Does MEANING help?
+
+FOUR QUESTIONS, WRITTEN DOWN BEFORE LOOKING AT DEV
+  - Does adding latent topical semantics help us find the right ABSTRACT?
+  - Does adding dense word-vector similarity help us find the evidence SENTENCE?
+  - Do semantic features and an explicit "not enough evidence" gate
+    improve the final LABEL quality?
+  - Do vectors trained on scientific text beat general-purpose vectors
+    on claims full of gene names?
+
+SCOPE: classical semantics only (transformers are deliberately Phase 4)
+
+SAY: "We are exhausting the non-transformer semantic toolbox first. That is what
+makes the Phase 4 argument evidence-based rather than a fashion choice."
+
+===== 4.md =====
+SLIDE 4 â€” What we used, and why
+
+LSA (latent semantic analysis)
+  what: truncated SVD of our own TF-IDF matrix, 100-500 dimensions
+  why:  it is a SMOOTHED LEXICAL space, so it adds topic associations
+        without throwing exact-term matching away
+  source: Deerwester et al. 1990
+
+WordNet + simplified Lesk
+  what: senses, synonyms, antonyms; disambiguate by gloss/context overlap
+  why:  meaning-level matching needs word-sense disambiguation first
+  source: Lesk 1986; Voorhees 1994
+
+Static word vectors, three flavours
+  GloVe (general web text) | word2vec + fastText trained on the 5,183 abstracts
+  why:  compare general vs in-domain; fastText subwords can build vectors
+        for gene names never seen in training
+  source: Mikolov 2013; Pennington 2014; Bojanowski 2017
+
+Pooling: mean | IDF-weighted | SIF
+  why:  a sentence vector is a weighted average; the weighting is a real choice
+  source: Arora et al. 2017
+
+Fusion, not replacement
+  what: weighted z-score or Reciprocal Rank Fusion of lexical + semantic scores
+  why:  published IR benchmarks show lexical retrieval stays strong on
+        specialised text, so semantics is ADDED with tuned weights, never swapped in
+  source: Thakur et al. 2021 (BEIR); Cormack et al. 2009 (RRF)
+
+Two-stage decision
+  what: gate "is there enough evidence?" then SUPPORT vs CONTRADICT
+  why:  Phase 1 showed the classifier almost never abstains
+
+===== 5.md =====
+SLIDE 5 â€” How it is built: one interface, many signals
+
+Every signal implements the SAME two methods:
+  abstract_scores(claims)      -> score every one of the 5,183 abstracts
+  sentence_scores(claim, doc)  -> score every sentence of one abstract
+
+Signals available
+  lexical   TF-IDF on stemmed unigrams (abstracts) / + bigrams (sentences)  [ANCHOR]
+  lsa       SVD of that same TF-IDF matrix
+  dense_glove / dense_scifact_w2v / dense_scifact_ft   (pooled word vectors)
+  wordnet   TF-IDF + down-weighted synonym expansion
+
+HybridScorer = weighted z-score or RRF over any subset
+FeatureBuilder = lexical similarity + negation + direction
+                 + semantic scores + WordNet clues + gate signals
+Labelers = three-way logistic regression | two-stage gate then polarity
+
+SAY: "Because every signal shares one interface, adding semantics is a controlled
+experiment: we change ONE component and re-measure. Nothing else moves."
+
+===== 6.md =====
+SLIDE 6 â€” How it is run: the protocol, and the validity check
+
+PROTOCOL
+  1. all selection on TRAIN (809 claims / 505 with evidence / 564 sentence pairs)
+     5-fold cross-validation, paired bootstrap
+  2. freeze the configuration to a write-once file
+  3. score DEV once with the frozen configuration
+  4. test labels are never used
+
+TWO SETTINGS, ALWAYS REPORTED TOGETHER
+  A = the correct abstract is handed to the system  -> isolates INTERPRETATION
+  B = the system uses its own retrieved abstract    -> the real pipeline
+
+VALIDITY: the re-built foundation reproduces Phase 2 on dev
+  abstract Top-1  0.633 -> 0.6330      sentence Top-1  0.498 -> 0.4976
+  abstract MRR    0.739 -> 0.7394      sentence Top-3  0.804 -> 0.8038
+                                       sentence MRR    0.670 -> 0.6704
+  largest difference = 0.00045
+  label accuracy 0.587 -> 0.5867       Macro-F1 0.520 -> 0.5200
+
+SAY: "Before claiming any semantic effect we proved the rebuild reproduces the
+previous phase to rounding. Every difference you will see is real."
+
+===== 7.md =====
+SLIDE 7 â€” Audit 1: what our vectors cannot even see
+
+Claims, surface tokens: 13,748 tokens / 3,408 distinct types
+
+model              token OOV   type OOV   usable tokens   gene-type OOV
+GloVe (general)       6.97%      18.16%       93.0%           77.5%
+word2vec (in-domain)  4.79%      12.94%       95.2%           26.8%
+fastText (in-domain)  4.79%      12.94%      100.0%           26.8%
+
+Words GloVe has no vector for:
+  pyridostatin, hnf4a, ly6c, ca2+, mda5, rad3, n-cadherin, tissue-resident
+
+Lemmatizing helps ordinary words (6.97% -> 5.33% OOV) but NOT genes (~76%)
+fastText reaches 100% usable tokens by composing character n-grams
+
+READ: three quarters of gene-like tokens are invisible to general vectors.
+This is a resource limit, measured before any retrieval experiment.
+
+SAY: "This audit predicts the gene-heavy result before we run it."
+
+===== 8.md =====
+SLIDE 8 â€” Audit 2: does WordNet actually resolve meaning here?
+
+71 content words from real claims, run through simplified Lesk:
+
+  no_overlap   45   (63%)   gloss and context share nothing -> no decision
+  monosemous   12   (17%)   only one sense, nothing to disambiguate
+  unknown      10   (14%)   word not in WordNet at all (biomedical terms)
+  lesk          4   ( 6%)   WSD actually picked a sense
+
+READ: expansion can only fire when a sense is chosen.
+That happens for 16 of 71 words, and Lesk itself resolves only 4.
+
+SAY: "We did not assume WordNet would help. We audited it, found the disambiguation
+step fails on scientific vocabulary, and that explains the null result to come.
+Voorhees predicted exactly this in 1994."
+
+===== 9.md =====
+SLIDE 9 â€” How to read every table that follows
+
+RANKING METRICS (retrieval and sentence stages)
+  Top-k = share of items where a correct target is in the first k results
+  MRR   = mean of 1/rank of the best correct target (1.0 = always first)
+  populations: 505 train / 188 dev claims with evidence
+               564 train / 209 dev (claim, abstract) sentence pairs
+
+LABEL METRICS (300 dev claims, 3 classes)
+  Accuracy  = share correct
+  Macro-F1  = unweighted mean of the three per-class F1 scores
+              (so the minority CONTRADICT class counts as much as SUPPORT)
+  setting A = gold abstract given   |   setting B = retrieved abstract
+
+THE VERDICT RULE (paired bootstrap, same resampled items for both systems)
+  confidence interval entirely above 0  -> "keep"      a real improvement
+  confidence interval entirely below 0  -> "worse"     a real degradation
+  interval crosses 0                    -> "no effect" not established
+
+READ: a positive number with an interval crossing zero is NOT a gain.
+With 188 claims, intervals are roughly +/-0.04 MRR wide.
+
+SAY: "This one rule is what stops us from fooling ourselves. Most published
+'gains' on small datasets are exactly the numbers this rule rejects."
+
+===== 10.md =====
+SLIDE 10 â€” TRAIN: each signal on its own  (the key asymmetry)
+
+ABSTRACTS (505 claims)          MRR     vs lexical
+lexical (anchor)               0.784    baseline
+lsa                            0.669    -0.115   worse
+word2vec (in-domain)           0.609    -0.175   worse
+fastText (in-domain)           0.578    -0.206   worse
+GloVe (general)                0.320    -0.464   worse
+wordnet expansion              0.784    -0.000   no effect
+
+SENTENCES (564 pairs)           MRR     vs lexical
+lexical (anchor)               0.654    baseline
+fastText (in-domain)           0.709    +0.054   keep
+word2vec (in-domain)           0.672    +0.044   keep
+lsa                            0.663    +0.009   no effect
+GloVe (general)                0.609    -0.018   no effect
+wordnet expansion              0.652    -0.003   no effect
+
+READ: the SAME fastText model is much worse than lexical on abstracts
+but significantly BETTER on sentences. An abstract is ~200 words / ~9 sentences;
+a sentence is ~22 words. Pooling dilutes the decisive token in a long unit.
+
+SAY: "This is the most informative slide of the phase. Semantics is not
+'good' or 'bad' â€” its value depends on the length of the text unit."
+
+===== 11.md =====
+SLIDE 11 â€” TRAIN: mixing signals (weights tuned by cross-validation)
+
+ABSTRACTS â€” best combination that passed the verdict rule
+  lexical 0.7 + lsa 0.3   [z-score]
+  MRR 0.793 vs 0.784      +0.0087 [+0.0005, +0.0174]   keep
+  every combination containing a dense vector: no effect
+  WordNet expansion: no effect
+
+SENTENCES â€” best combination that passed the verdict rule
+  lexical 0.3 + fastText 0.7   [Reciprocal Rank Fusion]
+  MRR 0.718 vs 0.654      +0.0632 [+0.0395, +0.0867]   keep
+  eight combinations significantly beat lexical; the in-domain ones dominate
+
+Also selected on train: LSA 500 dimensions;
+pooling = SIF for GloVe, IDF for both in-domain models
+
+READ: LSA alone is WORSE than lexical, yet mixing it in HELPS.
+It is a smoothed version of the same lexical space, so its mistakes are
+different from exact-match mistakes. Dense vectors are a different space
+entirely, and add nothing at abstract level.
+
+SAY: "Note the sentence gain: +0.063 MRR, interval comfortably above zero.
+Remember its size â€” we will look for it again on dev."
+
+===== 12.md =====
+SLIDE 12 â€” TRAIN: the label stage, then freeze
+
+Adding semantic feature groups (Macro-F1, retrieved abstract; baseline 0.469)
+  + LSA scores              +0.010 [-0.011, +0.032]   no effect
+  + GloVe scores            +0.004 [-0.020, +0.027]   no effect
+  + word2vec scores         -0.008 [-0.030, +0.015]   no effect
+  + fastText scores         +0.010 [-0.015, +0.035]   no effect
+  + WordNet clues           +0.006 [-0.015, +0.026]   no effect
+  + gate signals            +0.000 [-0.018, +0.019]   no effect
+  -> NOTHING kept. Features stay: similarity + negation + direction
+
+Regularisation strength C:  0.01 -> 0.452 | 0.1 -> 0.472 | 1 -> 0.469 | 10 -> 0.466
+
+Decision architecture
+  three-way                          0.472   baseline
+  three-way, class-weighted          0.475   +0.003 [-0.027, +0.033]  no effect
+  two-stage gate                     0.474   +0.002 [-0.035, +0.041]  no effect
+  two-stage gate, class-weighted     0.514   +0.042 [+0.002, +0.081]  KEEP
+
+FROZEN: lexical+LSA abstracts | lexical+fastText sentences
+        C=0.1, class-weighted, two-stage gate enabled
+
+READ: richer representations did not help the interpretable linear labeler â€”
+the same outcome as Phase 2. And the only "keep" has a lower bound of +0.002.
+
+SAY: "That margin is fragile. Flag it now, because it matters on dev."
+
+===== 13.md =====
+SLIDE 13 â€” DEV: retrieval
+
+ABSTRACTS (188 claims with evidence)
+                    Top-1    Top-3    Top-10    MRR      change vs lexical
+lexical (frozen)    63.3%    83.0%    92.6%    0.739    baseline
+lexical + LSA       66.5%    83.0%    93.1%    0.758    +0.019 [+0.006, +0.032]  keep
+
+SENTENCES (209 pairs, correct abstract given)
+                    Top-1    Top-3    MRR      change vs lexical
+lexical (frozen)    49.8%    80.4%    0.670    baseline
+lexical + fastText  46.9%    80.4%    0.663    -0.007 [-0.049, +0.033]  no effect
+
+READ: the abstract gain replicated â€” six more claims get the right paper first.
+The sentence gain did NOT replicate: +0.063 on train became -0.007 on dev,
+and the interval crosses zero. The largest train effect of the phase vanished.
+
+SAY: "This is the clearest generalisation failure we have measured, and it is
+exactly why selection happens on train and dev is scored once."
+
+===== 14.md =====
+SLIDE 14 â€” DEV: the ascending ladder  (the decisive slide)
+
+     abs MRR   Acc(A)  F1(A)   Acc(B)  F1(B)   correct   change in F1(B) vs S0
+S0    0.739    0.657   0.587   0.587   0.520   79/188    baseline
+S1    0.758    0.657   0.587   0.590   0.520   81/188    -0.000 [-0.020,+0.018] no effect
+S2    0.758    0.623   0.533   0.537   0.455   72/188    -0.065 [-0.116,-0.022] WORSE
+S3    0.758    0.617   0.582   0.537   0.506   71/188    -0.014 [-0.075,+0.044] no effect
+S4    0.758    0.587   0.524   0.547   0.491   58/188    -0.029 [-0.100,+0.040] no effect
+
+S0 frozen lexical | S1 +semantic abstracts | S2 +semantic sentences
+S3 +class weighting and C | S4 +two-stage gate
+
+READ THE Acc(A) COLUMN â€” this is the proof:
+  S0 = S1 = 0.657  identical, as they must be: changing the retriever cannot
+                 change features computed on the gold abstract
+  S2 = 0.623       DROPS even when we HAND the system the correct abstract
+
+So the damage in S2 is not retrieval. It is in how the features are built.
+
+SAY: "S2 is significantly worse â€” interval entirely below zero. And it is worse
+in setting A, where retrieval is excluded by construction. That localises the
+cause for us. This is the finding of the phase."
+
+===== 15.md =====
+SLIDE 15 â€” DEV: where the claims go
+
+EVIDENCE FUNNEL (188 claims with evidence)
+  S0   188 -> 119 ->  99 -> 79
+  S1   188 -> 125 -> 104 -> 81    retrieval +6, sentence +5, label +2
+  S2   188 -> 125 -> 104 -> 72    same evidence found, 9 labels LOST
+  S4   188 -> 125 -> 104 -> 58
+
+PER-CLASS F1 (retrieved abstract)      SUPPORT*  CONTRADICT  NO INFO
+  S0                                    ~0.679     0.313      0.568
+  S3                                    ~0.632     0.403      0.482
+  S4                                    ~0.580     0.259      0.634
+  (*derived from Macro-F1 minus the two reported classes)
+
+ERROR ACCOUNTING, S3 -> S4  (300 claims; retrieval metrics IDENTICAL)
+  verdict wrongly given on NO INFO   71 -> 27   (-44)  gate abstains correctly
+  correct label                     161 -> 164  ( +3)
+  retrieval error                    26 -> 51   (+25)  RECLASSIFIED, not worse retrieval
+  sentence error                      9 -> 12   ( +3)
+  interpretation error               33 -> 46   (+13)
+
+READ: two traps. (1) S4's "retrieval errors" rose while its retrieval is identical â€”
+the gate stopped lucky guesses on wrong abstracts, and the taxonomy relabels them.
+(2) The funnel punishes abstention, so 58 vs 79 does not mean the gate verifies worse.
+
+SAY: "The gate buys the best NO INFO score of any system and cuts false verdicts
+by 62%, but pays with SUPPORT and CONTRADICT recall. Net effect on Macro-F1: none."
+
+===== 16.md =====
+SLIDE 16 â€” DEV: gene-heavy claims
+
+45 claims contain gene-like tokens (p53, IL6, BRCA1 pattern); 143 do not
+
+model                 MRR on gene-heavy   MRR on the rest   vs GloVe (gene-heavy)
+GloVe (general)            0.175              0.261          â€”
+word2vec (in-domain)       0.562              0.527          +0.388 [+0.274,+0.501]
+fastText (in-domain)       0.569              0.531          +0.394 [+0.282,+0.511]
+
+In-domain advantage on ordinary claims:    +0.270
+In-domain advantage on gene-heavy claims:  +0.394   <- amplified
+
+Mechanism, measured in the audit: gene-type OOV 77.5% (GloVe) vs 26.8% (in-domain)
+
+READ: in-domain vectors are better everywhere, but their advantage is LARGER
+exactly where the coverage audit predicted. State it carefully though:
+no dense retriever beat our lexical anchor overall.
+
+SAY: "This is a resource finding, not a retrieval win. It tells us domain
+pretraining matters â€” which is a direct argument for Phase 4."
+
+===== 17.md =====
+SLIDE 17 â€” What Phase 3 established, in plain sentences
+
+CONFIRMED
+  Mixing latent semantics into abstract retrieval helps find the right paper:
+  dev MRR 0.739 -> 0.758, and it costs nothing downstream
+  (label Macro-F1 0.520 -> 0.520, fully-correct claims 79 -> 81).
+  Vectors trained on scientific text, and subword vectors, handle gene-heavy
+  claims far better than general-purpose vectors (+0.39 MRR).
+
+NOT CONFIRMED
+  Mixing dense vectors into sentence ranking did not replicate on dev,
+  and it significantly DAMAGED verification (-0.065 Macro-F1).
+  Semantic features added nothing to the interpretable label classifier
+  (second phase in a row with this outcome).
+  The explicit abstention gate raised NO INFO quality to the best of any system
+  (0.634) but did not raise overall Macro-F1.
+  WordNet expansion was inert as a retrieval signal (63% WSD failure).
+
+RECOMMENDED CONFIGURATION
+  lexical + LSA abstract retrieval, with the Phase 2 sentence ranker
+  and labeler left untouched. The frozen lexical pipeline remains our
+  best end-to-end verifier on dev.
+
+===== 18.md =====
+SLIDE 18 â€” Why: four mechanisms, each with a number
+
+1. TEXT UNIT LENGTH vs POOLING
+   An abstract averages ~200 words, a sentence ~22. Averaging word vectors
+   dilutes the rare decisive token (a gene name, a direction verb) into the
+   topic background over a long unit, but preserves it in a short one.
+   MEASURED: same fastText model â€” abstract MRR 0.578 (below lexical 0.784),
+             sentence MRR 0.709 (above lexical 0.654).
+
+2. SAME SPACE vs DIFFERENT SPACE
+   LSA is a truncated SVD OF our TF-IDF matrix: a smoothed lexical space whose
+   errors are decorrelated from exact-match errors, so fusion adds information.
+   Dense vectors come from a different objective; their errors are topical.
+   MEASURED: LSA alone -0.115 MRR, yet fusing it +0.019 on dev.
+
+3. SELECTOR / FEATURE MISMATCH
+   Our label features are lexical quantities computed on the SELECTED sentences:
+   similarity and overlap are TF-IDF scores of those sentences; negation and
+   direction cues are read in their text. When a mostly-dense ranker changes the
+   selection, those numbers stop meaning "this is the matching sentence".
+   PROVEN: setting A (gold abstract supplied) also drops, 0.657 -> 0.623.
+   Retrieval is excluded there by construction, so the cause is the features.
+
+4. WORD-SENSE DISAMBIGUATION IS THE BOTTLENECK
+   63% no_overlap, 6% resolved -> expansion almost never fires.
+   MEASURED: lexical+WordNet fusion reproduced the lexical ranking exactly.
+
+===== 19.md =====
+SLIDE 19 â€” Why: the pipeline-level lesson, and the literature
+
+THE DECOUPLING
+  Two retrievers spanning abstract MRR 0.739 -> 0.758 both land
+  Macro-F1 0.520. Meanwhile 60 of the frozen system's 124 errors are
+  false verdicts on NO INFO claims.
+  => On this dev set, Macro-F1 is governed by the ABSTENTION decision,
+     which retrieval cannot fix.
+  This REFINES Phase 1: "retrieval is the main error source" was true
+  CONDITIONED ON the 188 evidence claims. On all 300, abstention dominates.
+
+LITERATURE THAT PREDICTS THIS
+  Thakur et al. 2021 (BEIR): on domain-specific collections such as SciFact,
+    sparse lexical retrieval matches or outperforms many dense retrievers
+    zero-shot. Our component and sentence tables reproduce this.
+  Wadden et al. 2020 (SciFact): claims are expert-written from the cited
+    abstract, so term overlap is high and exact match is a strong signal;
+    abstract retrieval is the classic bottleneck.
+  Voorhees 1994: lexical-semantic expansion needs WSD; without it, gains vanish.
+  Arora et al. 2017: the pooling scheme matters â€” we measured SIF best for
+    general vectors, IDF best for in-domain ones.
+  Wadden et al. 2022 (MultiVerS): moves to full-document context and JOINT
+    rationale + label prediction, removing the hard sentence-selection step â€”
+    precisely the step that broke our pipeline.
+
+SAY: "Our negative results are the published behaviour of these method families
+on this dataset. That is what makes them trustworthy, and what motivates Phase 4."
+
+===== 20.md =====
+SLIDE 20 â€” What strong SciFact systems actually do
+
+RETRIEVAL
+  a lexical first stage remains standard, usually followed by a NEURAL RERANKER
+  or combined with a dense score. Lexical retrieval is a competitive baseline
+  on specialised text, not a weak straw man.
+
+EVIDENCE + LABEL: the shift is from PIPELINE to JOINT / CONTEXTUAL
+  VeriSci (Wadden et al. 2020): lexical retrieval -> RoBERTa rationale -> RoBERTa label
+  MultiVerS (Wadden et al. 2022): Longformer, full-document context,
+    rationale and label predicted jointly, weak supervision
+
+DOMAIN ENCODERS
+  SciBERT (Beltagy 2019), BioBERT (Lee 2020), PubMedBERT (Gu 2021),
+  SPECTER (Cohan 2020) for document-level representations
+
+CAUTION FOR THIS SLIDE
+  published benchmarks report nDCG@10 on the SciFact test split with different
+  relevance judgements. Do NOT put those numbers next to our MRR â€”
+  different metric, different split, different candidate set.
+
+SAY: "The field did not solve SciFact by making the sentence ranker cleverer in
+isolation. It solved it by making selection and labelling contextual and joint.
+That is exactly our diagnosis."
+
+===== 21.md =====
+SLIDE 21 â€” Phase 4: transformers, aimed at our specific failures
+
+Our measured failure                What a transformer changes
+-----------------------------------------------------------------------------
+gene-type OOV 77.5%             ->  subword + contextual encoder pretrained on
+                                    scientific text: no OOV, context-aware sense
+
+selector / feature mismatch     ->  CROSS-ENCODER: one model attends over claim
+(proven in setting A)               AND sentence jointly, so the score and the
+                                    representation come from the same model.
+                                    No hand-crafted lexical proxy.
+
+hand-crafted negation and       ->  learned entailment via cross-attention;
+direction added nothing             direction and negation are what NLI-style
+(two phases, no group kept)         fine-tuning learns
+
+hard sentence selection         ->  document-level joint model: score evidence
+loses 9-13 labels                   and label together over the whole abstract
+
+gate objective mismatch         ->  three-class head with a calibrated
+(best NO INFO, flat Macro-F1)       abstention, tuned on the actual end metric
+
+PHASE 4 PLAN, SAME PROTOCOL
+  keep the train-selected lexical (+LSA) retrieval anchor
+  add a cross-encoder reranker; replace the label stage with a fine-tuned
+  domain encoder; keep the frozen pipeline as the baseline
+  select on train with nested cross-validation -> freeze -> score dev once
+
+SAY: "Phase 4 is not 'let's try BERT because it is popular'. Each component is
+aimed at a number in this deck that we could not fix classically."
+
+===== 22.md =====
+SLIDE 22 â€” Beyond Phase 4: LLMs and RAG, same skeleton
+
+WHAT WE BUILT IS ALREADY A RETRIEVAL-AUGMENTED SKELETON
+  retrieve abstracts -> select evidence -> decide with the evidence,
+  with an explicit "not enough information" exit
+
+Our component                Modern counterpart
+lexical + LSA fusion     ->  hybrid sparse + dense retrieval with score fusion
+sentence ranker          ->  cross-encoder reranker
+abstention gate          ->  grounded abstention: answer only if the
+                             retrieved evidence supports it
+our error taxonomy       ->  retrieval-augmented evaluation axes:
+   retrieval error       ->    context recall
+   sentence error        ->    context precision
+   interpretation error  ->    faithfulness / answer correctness
+   verdict on NO INFO    ->    hallucination on unanswerable queries
+
+WHY THIS ORDER MATTERS
+  Retrieval-augmented generation (Lewis et al. 2020) and evidence-grounded
+  generation (Izacard & Grave 2021) make the answer depend on retrieved text.
+  Our Phase 3 result is the warning label: BETTER RETRIEVAL DID NOT IMPROVE
+  THE FINAL DECISION. A generator with perfect retrieval can still be
+  unfaithful or badly calibrated â€” so we will evaluate grounding and
+  abstention, not just retrieval scores.
+
+SAY: "Phase 3 taught us the lesson the RAG literature keeps relearning:
+retrieval quality and answer quality are different axes. We now have our own
+measured evidence for it, before we ever call a language model."
+
+===== 23.md =====
+SLIDE 23 â€” Limitations (state these before Q&A)
+
+1. NAMING: no semantic label-feature group was kept, so the ladder rung
+   "S3 + semantic label features" is really "+ class weighting and C". Rename it.
+2. INTERACTION: C was tuned without class weighting, then used with it.
+   The C grid spans only 0.452-0.472, so C=0.1 is a noise-level choice.
+3. FRAGILE SELECTION: the gate's train gain was +0.042 [+0.002, +0.081].
+   Lower bound 0.002. It did not transfer to dev.
+4. BOUNDARY: LSA 500 dimensions was the top of the search grid.
+5. SMALL SAMPLES: 188 evidence claims, 209 sentence pairs, 45 gene-heavy.
+   Dev intervals are roughly +/-0.04 MRR.
+6. ONE DEV SET, USED THREE TIMES (Phases 1-3); test labels are hidden, so there
+   is no untouched holdout. Phase 4 must lean on nested cross-validation on train.
+7. TWO METRICS, TWO STORIES: the funnel punishes abstention, Macro-F1 rewards
+   NO INFO precision. The gate looks more contradictory than it is.
+8. The WordNet audit covers 71 words â€” indicative, not a full-corpus evaluation.
+
+===== 24.md =====
+SLIDE 24 â€” References
+
+CONFIDENT
+  Wadden, Lin, Lo, Wang, van Zuylen, Cohan, Hajishirzi (2020).
+    Fact or Fiction: Verifying Scientific Claims. EMNLP.  [SciFact]
+  Thakur, Reimers, Ruckle, Srivastava, Gurevych (2021).
+    BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of
+    Information Retrieval Models. NeurIPS Datasets & Benchmarks.
+  Deerwester, Dumais, Furnas, Landauer, Harshman (1990).
+    Indexing by Latent Semantic Analysis. JASIS.
+  Lesk (1986). Automatic Sense Disambiguation Using Machine Readable
+    Dictionaries. SIGDOC.
+  Voorhees (1994). Query Expansion Using Lexical-Semantic Relations. SIGIR.
+  Mikolov et al. (2013). Efficient Estimation of Word Representations
+    in Vector Space.
+  Pennington, Socher, Manning (2014). GloVe. EMNLP.
+  Bojanowski, Grave, Joulin, Mikolov (2017). Enriching Word Vectors with
+    Subword Information. TACL.
+  Arora, Liang, Ma (2017). A Simple but Tough-to-Beat Baseline for
+    Sentence Embeddings. ICLR.
+  Cormack, Clarke, Buettcher (2009). Reciprocal Rank Fusion. SIGIR.
+  Devlin, Chang, Lee, Toutanova (2019). BERT. NAACL.
+  Beltagy, Lo, Cohan (2019). SciBERT. EMNLP.
+  Lee et al. (2020). BioBERT. Bioinformatics.
+  Cohan et al. (2020). SPECTER. ACL.
+  Wadden et al. (2022). MultiVerS: Improving scientific claim verification
+    with weak supervision and full-document context. Findings of NAACL.
+  Lewis et al. (2020). Retrieval-Augmented Generation. NeurIPS.
+  Izacard, Grave (2021). Leveraging Passage Retrieval with Generative
+    Models. EACL.
+
+

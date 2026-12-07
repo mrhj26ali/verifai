@@ -1,17 +1,10 @@
-"""Semantic retrieval module: LSA, static embeddings, and hybrid search."""
-from .lsa import LSAIndex
-from .embeddings import EmbeddingModel
-from .pooling import mean_pool, idf_weighted_pool, embed_text
-from .retriever import DenseRetriever, HybridRetriever
-from .features import semantic_similarity_features
+"""Semantic layer (Phase 3): LSA, WordNet/Lesk, static word vectors, fusion."""
+from .dense import DenseSpace
+from .fusion import fuse_matrices, zscore_rows
+from .lsa import LSASpace
+from .pooling import Pooler
+from .vectors import WordVectors, load_word_vectors
+from .wordnet import WordNetTools, tagged_lemmas
 
-__all__ = [
-    "LSAIndex",
-    "EmbeddingModel",
-    "mean_pool",
-    "idf_weighted_pool",
-    "embed_text",
-    "DenseRetriever",
-    "HybridRetriever",
-    "semantic_similarity_features",
-]
+__all__ = ["DenseSpace", "LSASpace", "Pooler", "WordVectors", "WordNetTools",
+           "fuse_matrices", "load_word_vectors", "tagged_lemmas", "zscore_rows"]

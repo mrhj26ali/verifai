@@ -1,33 +1,10 @@
-# Python
 __pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
-dist/
-build/
-.eggs/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Data (keep raw, ignore caches)
-data/scifact/raw/cache/
-data/scifact/raw/stanza_models/
-data/scifact/raw/figures/
-data/scifact/raw/outputs/
-
-# OS
-.DS_Store
-._*
-Thumbs.db
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Test/coverage
+*.pyc
+.venv/
 .pytest_cache/
-.coverage
-htmlcov/
+.ipynb_checkpoints/
+artifacts/
+stanza_models/
+data/scifact/raw/
+data/scifact/stanza_cache/
+*.egg-info/
